@@ -22,10 +22,10 @@ var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
 var passenger_mesh := MeshInstance3D.new()
 var score_label := Label.new()
-var _clock := 0.0
 var stage: Stage
 var level_names: Array[String] = []
 var level_select := OptionButton.new()
+var _clock := 0.0
 
 
 func _ready() -> void:
