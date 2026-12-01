@@ -15,9 +15,23 @@ var started := false
 var game_over := false
 
 
-func _init(grid_size: Vector2i) -> void:
+func _init(grid_size: Vector2i, level: Level = null) -> void:
 	board = Board.bordered(grid_size)
 	dragon = Dragon.new(grid_size)
+
+	if level != null:
+		board = level.board
+
+		# set the buses starting direction
+		dragon.heading = level.facing
+
+		# put the head on the arrow and the body behind it
+		dragon.body.clear()
+		for i in Level.START_LENGTH:
+			dragon.body.append(
+				level.start - level.facing * i
+			)
+
 	rng.seed = 121
 	spawn_passenger()
 

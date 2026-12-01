@@ -23,23 +23,46 @@ var camera := Camera3D.new()
 var passenger_mesh := MeshInstance3D.new()
 var score_label := Label.new()
 var _clock := 0.0
+var stage: Stage
+var level_names: Array[String] = []
+var level_select := OptionButton.new()
 
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
-	_build_stage()
+	add_child(camera)
 
 	passenger_mesh.mesh = meshes["passenger"]
 	add_child(passenger_mesh)
 
+	# Score display.
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	hud.add_child(score_label)
 	score_label.position = Vector2(20, 20)
 	score_label.add_theme_font_size_override("font_size", 28)
 
-	_draw_dragon()
-	_draw_passenger()
+	# Level selection dropdown.
+	hud.add_child(level_select)
+	level_select.position = Vector2(20, 60)
+	level_select.custom_minimum_size = Vector2(220, 32)
+
+	# Find every level automatically.
+	level_names = Level.catalog()
+
+	for name in level_names:
+		var level := Level.load_file(
+			"res://levels/%s.txt" % name
+		)
+		level_select.add_item(level.title)
+
+	level_select.item_selected.connect(_on_level_selected)
+
+	if not level_names.is_empty():
+		level_select.select(0)
+		_load_level(level_names[0])
+	else:
+		score_label.text = "No levels found!"
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -47,9 +70,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	#allows player to restart after pressing r
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_R and session.game_over:
-			session = Session.new(GRID)
-			_draw_dragon()
-			_draw_passenger()
+			_load_level(level_names[level_select.selected])
 			return
 
 	if session.game_over:
@@ -73,9 +94,12 @@ func _process(delta: float) -> void:
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
 func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
-	add_child(camera)
-	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+	if stage != null:
+		remove_child(stage)
+		stage.queue_free()
+
+	stage = Stage.new(session.board.tiles, meshes)
+	add_child(stage)
 
 
 ## Ease toward the head each frame, so the camera glides while the dragon steps.
@@ -119,3 +143,34 @@ func _draw_passenger() -> void:
 
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
+
+## called when the player chooses a level
+func _on_level_selected(index: int) -> void:
+	_load_level(level_names[index])
+
+
+## start a fresh game using a text file level
+func _load_level(level_name: String) -> void:
+	var level := Level.load_file(
+		"res://levels/%s.txt" % level_name
+	)
+
+	# dont start a broken level
+	if not level.errors.is_empty():
+		score_label.text = "\n".join(level.errors)
+		push_error("\n".join(level.errors))
+		return
+
+	session = Session.new(level.board.size, level)
+
+	## rebuild the visible map
+	_build_stage()
+
+	# put the camera over the new starting position
+	camera.position = (
+		_center(session.dragon.body[0]) + CAMERA_OFFSET
+	)
+
+	_clock = 0.0
+	_draw_dragon()
+	_draw_passenger()
