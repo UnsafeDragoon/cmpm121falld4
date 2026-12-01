@@ -28,9 +28,7 @@ func _init(grid_size: Vector2i, level: Level = null) -> void:
 		# put the head on the arrow and the body behind it
 		dragon.body.clear()
 		for i in Level.START_LENGTH:
-			dragon.body.append(
-				level.start - level.facing * i
-			)
+			dragon.body.append(level.start - level.facing * i)
 
 	rng.seed = 121
 	spawn_passenger()

@@ -66,24 +66,18 @@ static func parse(text: String, source := "level.txt") -> Level:
 		var line := lines[i].trim_suffix("\r")
 		if line.is_empty():
 			if map_started and _more_after(lines, i):
-				level.errors.append(
-					"%s:%d: blank row inside map" % [source, i + 1]
-				)
+				level.errors.append("%s:%d: blank row inside map" % [source, i + 1])
 			continue
 		if line.begins_with("title:") or line.begins_with("blurb:"):
 			if map_started:
-				level.errors.append(
-					"%s:%d: headers must come before map" % [source, i + 1]
-				)
+				level.errors.append("%s:%d: headers must come before map" % [source, i + 1])
 			elif line.begins_with("title:"):
 				level.title = line.trim_prefix("title:").strip_edges()
 			else:
 				level.blurb = line.trim_prefix("blurb:").strip_edges()
 			continue
 		if not map_started and ":" in line:
-			level.errors.append(
-				"%s:%d: unknown header" % [source, i + 1]
-			)
+			level.errors.append("%s:%d: unknown header" % [source, i + 1])
 			continue
 
 		map_started = true
@@ -99,12 +93,9 @@ static func parse(text: String, source := "level.txt") -> Level:
 	var starts := 0
 	for y in rows.size():
 		var row := rows[y]
-	## checks for correct text in txt file
+		## checks for correct text in txt file
 		if row.length() != width:
-			level.errors.append(
-				"%s:%d: row must be %d cells wide" %
-				[source, row_lines[y], width]
-			)
+			level.errors.append("%s:%d: row must be %d cells wide" % [source, row_lines[y], width])
 
 		for x in mini(row.length(), width):
 			var symbol := row[x]
@@ -119,14 +110,14 @@ static func parse(text: String, source := "level.txt") -> Level:
 				starts += 1
 			else:
 				level.errors.append(
-					"%s:%d: unknown character '%s' at column %d" %
-					[source, row_lines[y], symbol, x + 1]
+					(
+						"%s:%d: unknown character '%s' at column %d"
+						% [source, row_lines[y], symbol, x + 1]
+					)
 				)
 
 	if starts != 1:
-		level.errors.append(
-			"%s: level needs exactly one start arrow" % source
-		)
+		level.errors.append("%s: level needs exactly one start arrow" % source)
 		return level
 
 	## check for room behind the bus
@@ -134,16 +125,12 @@ static func parse(text: String, source := "level.txt") -> Level:
 		var cell := level.start - level.facing * i
 
 		if level.board.kind_at(cell) != "floor":
-			level.errors.append(
-				"%s: not enough room behind the bus" % source
-			)
+			level.errors.append("%s: not enough room behind the bus" % source)
 			break
 
 	## make sure the first move is not into a wall
 	if level.board.is_solid(level.start + level.facing):
-		level.errors.append(
-			"%s: bus starts facing a wall" % source
-		)
+		level.errors.append("%s: bus starts facing a wall" % source)
 
 	return level
 

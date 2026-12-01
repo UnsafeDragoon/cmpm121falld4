@@ -51,9 +51,7 @@ func _ready() -> void:
 	level_names = Level.catalog()
 
 	for name in level_names:
-		var level := Level.load_file(
-			"res://levels/%s.txt" % name
-		)
+		var level := Level.load_file("res://levels/%s.txt" % name)
 		level_select.add_item(level.title)
 
 	level_select.item_selected.connect(_on_level_selected)
@@ -144,6 +142,7 @@ func _draw_passenger() -> void:
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
 
+
 ## called when the player chooses a level
 func _on_level_selected(index: int) -> void:
 	_load_level(level_names[index])
@@ -151,9 +150,7 @@ func _on_level_selected(index: int) -> void:
 
 ## start a fresh game using a text file level
 func _load_level(level_name: String) -> void:
-	var level := Level.load_file(
-		"res://levels/%s.txt" % level_name
-	)
+	var level := Level.load_file("res://levels/%s.txt" % level_name)
 
 	# dont start a broken level
 	if not level.errors.is_empty():
@@ -167,9 +164,7 @@ func _load_level(level_name: String) -> void:
 	_build_stage()
 
 	# put the camera over the new starting position
-	camera.position = (
-		_center(session.dragon.body[0]) + CAMERA_OFFSET
-	)
+	camera.position = (_center(session.dragon.body[0]) + CAMERA_OFFSET)
 
 	_clock = 0.0
 	_draw_dragon()

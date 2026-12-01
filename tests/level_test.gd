@@ -8,26 +8,20 @@ func test_every_level_loads() -> void:
 	assert_true(names.size() >= 3)
 
 	for name in names:
-		var level := Level.load_file(
-			"res://levels/%s.txt" % name
-		)
+		var level := Level.load_file("res://levels/%s.txt" % name)
 		assert_eq(level.errors, [])
 
 
 ## Every level must have a safe starting position.
 func test_every_level_has_clear_start() -> void:
 	for name in Level.catalog():
-		var level := Level.load_file(
-			"res://levels/%s.txt" % name
-		)
+		var level := Level.load_file("res://levels/%s.txt" % name)
 
 		if not level.errors.is_empty():
 			continue
 
 		assert_true(not level.board.is_solid(level.start))
-		assert_true(
-			not level.board.is_solid(level.start + level.facing)
-		)
+		assert_true(not level.board.is_solid(level.start + level.facing))
 
 		for i in range(1, Level.START_LENGTH):
 			var behind := level.start - level.facing * i
