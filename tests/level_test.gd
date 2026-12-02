@@ -12,7 +12,7 @@ func test_every_level_loads() -> void:
 		assert_eq(level.errors, [])
 
 
-## Every level must have a safe starting position.
+## Every level must have a safe starting position. Counts for testing if level is playable.
 func test_every_level_has_clear_start() -> void:
 	for name in Level.catalog():
 		var level := Level.load_file("res://levels/%s.txt" % name)
