@@ -102,6 +102,11 @@ def make_materials():
         "r": pbr_material("Shirt", "#6d3d3d", roughness=0.75),
         "b": pbr_material("Shoes", "#000000", roughness=0.75),
         "d": pbr_material("Head", "#D7A76D", roughness=0.75),
+
+        "1": pbr_material("SpeedPower", "#cfdd0ac7", emission="#eeff00", strength=4.0),
+        "2": pbr_material("SlowPower", "#0c075ac7", emission="#003cff", strength=4.0),
+        "3": pbr_material("CameraPower", "#cc005fc7", emission="#ff00d4", strength=4.0),
+
     })
 
 
@@ -287,6 +292,46 @@ def build_passenger(bm):
         ....
     """])
 
+def build_speed(bm):
+    voxels(bm, ["""
+        ....
+        .11.
+        .11.
+        ....
+    """, """
+        ....
+        .11.
+        .11.
+        ....
+    """])
+
+def build_slow(bm):
+    voxels(bm, ["""
+        ....
+        .22.
+        .22.
+        ....
+    """, """
+        ....
+        .22.
+        .22.
+        ....
+    """])
+
+def build_cam(bm):
+    voxels(bm, ["""
+        ....
+        .33.
+        .33.
+        ....
+    """, """
+        ....
+        .33.
+        .33.
+        ....
+    """])
+
+
 
 def build_floor(bm):
     voxels(bm, ["""
@@ -342,6 +387,9 @@ TILES = {  # one entry per kind in core/board.gd's TILES; a new kind is one buil
 }
 PICKUPS = {
     "passenger": build_passenger,
+    "speedBoost": build_speed,
+    "slowTime": build_slow,
+    "fovBoost": build_cam,
 }
 
 

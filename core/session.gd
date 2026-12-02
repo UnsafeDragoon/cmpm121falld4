@@ -4,12 +4,26 @@
 class_name Session
 extends RefCounted
 
+enum PowerupType { SPEED, SLOW, CAMERA }
+
+const BASE_TICK_SECONDS := 0.1
+
 var board: Board
 var dragon: Dragon
 
 var passenger: Vector2i = Vector2i(-1, -1)
 var score := 0
 var rng := RandomNumberGenerator.new()
+
+var powerup_context: PowerupContext
+
+var powerup_type := -1
+
+var powerup_pos: Vector2i = Vector2i(-1, -1)
+var selected_powerup: RefCounted
+
+var tick_interval := BASE_TICK_SECONDS
+var active_powerups: Array[RefCounted] = []
 
 var started := false
 var game_over := false
@@ -32,13 +46,14 @@ func _init(grid_size: Vector2i, level: Level = null) -> void:
 
 	rng.seed = 121
 	spawn_passenger()
+	spawn_powerup()
 
 
 func spawn_passenger() -> void:
 	var free_cells: Array[Vector2i] = []
 
 	for cell in board.tiles:
-		if not board.is_solid(cell) and cell not in dragon.body:
+		if not board.is_solid(cell) and cell not in dragon.body and cell != powerup_pos:
 			free_cells.append(cell)
 
 	if free_cells.is_empty():  #No free space to put passenger
@@ -46,6 +61,59 @@ func spawn_passenger() -> void:
 		return
 
 	passenger = free_cells[rng.randi_range(0, free_cells.size() - 1)]
+
+
+func spawn_powerup() -> void:
+	var free_cells: Array[Vector2i] = []
+
+	for cell in board.tiles:
+		if not board.is_solid(cell) and cell not in dragon.body and cell != passenger:
+			free_cells.append(cell)
+
+	if free_cells.is_empty():
+		powerup_pos = Vector2i(-1, -1)
+		powerup_type = -1
+		return
+
+	powerup_pos = free_cells[rng.randi_range(0, free_cells.size() - 1)]
+
+	powerup_type = rng.randi_range(0, 2)
+
+	# Add new powerup types here and in enum
+	match powerup_type:
+		PowerupType.SPEED:
+			selected_powerup = SpeedBoost.new()
+		PowerupType.SLOW:
+			selected_powerup = SlowTime.new()
+		PowerupType.CAMERA:
+			selected_powerup = CameraBoost.new()
+
+
+func activate_powerup(powerup: RefCounted) -> void:
+	for active in active_powerups:
+		if active.get_script() == powerup.get_script():
+			active.refresh()
+			return
+	active_powerups.append(powerup)
+	powerup.buff(powerup_context)
+
+
+func update_powerups(delta: float) -> void:
+	for powerup in active_powerups.duplicate():
+		powerup.update(powerup_context, delta)
+
+		if powerup.remaining_time <= 0:
+			active_powerups.erase(powerup)
+
+
+func clear_powerups() -> void:
+	for powerup in active_powerups:
+		powerup.debuff(powerup_context)
+	active_powerups.clear()
+
+	powerup_pos = Vector2i(-1, -1)
+	powerup_type = -1
+	selected_powerup = null
 
 
 ## One step of the rules. TODO for D4: passenger, growth, and collisions with the dragon's
@@ -64,9 +132,20 @@ func tick() -> void:
 	if board.is_solid(head) or head in dragon.body.slice(1):
 		game_over = true
 		dragon.body = old_body
+		clear_powerups()
 		return
 
-	if dragon.body[0] == passenger:
+	if head == passenger:
 		dragon.body.append(old_tail)
 		score += 1
 		spawn_passenger()
+
+	if head == powerup_pos and selected_powerup != null:
+		dragon.body.append(old_tail)
+		activate_powerup(selected_powerup)
+
+		powerup_pos = Vector2i(-1, -1)
+		powerup_type = -1
+		selected_powerup = null
+
+		spawn_powerup()

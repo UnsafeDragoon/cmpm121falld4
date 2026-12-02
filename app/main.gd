@@ -3,8 +3,8 @@
 extends Node3D
 
 const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
-const TICK_SECONDS := 0.1
-const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
+const CAMERA_OFFSET := Vector3(0, 11, 7.5)
+
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
 	"ui_down": Vector2i.DOWN,
@@ -21,6 +21,7 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
 var passenger_mesh := MeshInstance3D.new()
+var powerup_mesh := MeshInstance3D.new()
 var score_label := Label.new()
 var stage: Stage
 var level_names: Array[String] = []
@@ -36,6 +37,9 @@ func _ready() -> void:
 	add_child(passenger_mesh)
 
 	# Score display.
+	powerup_mesh.mesh = meshes["speedBoost"]
+	add_child(powerup_mesh)
+
 	var hud := CanvasLayer.new()
 	add_child(hud)
 	hud.add_child(score_label)
@@ -71,6 +75,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_load_level(level_names[level_select.selected])
 			return
 
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_P:
+			session.activate_powerup(SlowTime.new())
+
 	if session.game_over:
 		return
 
@@ -81,12 +89,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	session.update_powerups(delta)
 	_clock += delta
-	while _clock >= TICK_SECONDS:
-		_clock -= TICK_SECONDS
+	while _clock >= session.tick_interval:
+		_clock -= session.tick_interval
 		session.tick()
 		_draw_dragon()
 		_draw_passenger()
+		_draw_powerup()
 	_follow(delta)
 
 
@@ -139,6 +149,23 @@ func _draw_passenger() -> void:
 		score_label.text = "Score: %d" % session.score
 
 
+func _draw_powerup() -> void:
+	if session.powerup_pos == Vector2i(-1, -1):
+		powerup_mesh.visible = false
+		return
+
+	powerup_mesh.visible = true
+	powerup_mesh.position = _center(session.powerup_pos)
+
+	match session.powerup_type:
+		Session.PowerupType.SPEED:
+			powerup_mesh.mesh = meshes["speedBoost"]
+		Session.PowerupType.SLOW:
+			powerup_mesh.mesh = meshes["slowTime"]
+		Session.PowerupType.CAMERA:
+			powerup_mesh.mesh = meshes["fovBoost"]
+
+
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
 
@@ -148,8 +175,18 @@ func _on_level_selected(index: int) -> void:
 	_load_level(level_names[index])
 
 
+func _exit_tree() -> void:
+	if session != null and session.powerup_context != null:
+		session.powerup_context.cleanup()
+		session.powerup_context = null
+
+
 ## start a fresh game using a text file level
 func _load_level(level_name: String) -> void:
+	if session.powerup_context != null:
+		session.powerup_context.cleanup()
+		session.powerup_context = null
+
 	var level := Level.load_file("res://levels/%s.txt" % level_name)
 
 	# dont start a broken level
@@ -163,9 +200,12 @@ func _load_level(level_name: String) -> void:
 	## rebuild the visible map
 	_build_stage()
 
+	session.powerup_context = PowerupContext.new(session, camera)
+
 	# put the camera over the new starting position
 	camera.position = (_center(session.dragon.body[0]) + CAMERA_OFFSET)
 
 	_clock = 0.0
 	_draw_dragon()
 	_draw_passenger()
+	_draw_powerup()
