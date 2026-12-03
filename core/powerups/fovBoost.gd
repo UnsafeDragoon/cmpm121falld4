@@ -10,7 +10,6 @@ var remaining_time := 0.0
 
 func buff(context: PowerupContext) -> void:
 	remaining_time = DURATION
-	print("what")
 	context.curr_camera.fov = ALT_FOV
 
 
