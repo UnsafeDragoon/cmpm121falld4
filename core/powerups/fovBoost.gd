@@ -3,13 +3,14 @@ extends RefCounted
 
 const DURATION := 8.0
 const ORIGINAL_FOV := 75.0
-const ALT_FOV := 110.0
+const ALT_FOV := 75.0
 
 var remaining_time := 0.0
 
 
 func buff(context: PowerupContext) -> void:
 	remaining_time = DURATION
+	print("what")
 	context.curr_camera.fov = ALT_FOV
 
 
