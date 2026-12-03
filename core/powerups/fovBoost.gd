@@ -3,7 +3,7 @@ extends RefCounted
 
 const DURATION := 8.0
 const ORIGINAL_FOV := 75.0
-const ALT_FOV := 75.0
+const ALT_FOV := 90.0
 
 var remaining_time := 0.0
 
