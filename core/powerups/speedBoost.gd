@@ -1,7 +1,7 @@
 class_name SpeedBoost
 extends RefCounted
 
-const DURATION = 3
+const DURATION = 2
 const SPEED = 2
 var remaining_time = 0.0
 

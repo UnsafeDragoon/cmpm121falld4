@@ -23,6 +23,7 @@ var camera := Camera3D.new()
 var passenger_mesh := MeshInstance3D.new()
 var powerup_mesh := MeshInstance3D.new()
 var score_label := Label.new()
+var powerup_label := RichTextLabel.new()
 var stage: Stage
 var level_names: Array[String] = []
 var level_select := OptionButton.new()
@@ -45,6 +46,7 @@ func _ready() -> void:
 	hud.add_child(score_label)
 	score_label.position = Vector2(20, 20)
 	score_label.add_theme_font_size_override("font_size", 28)
+	score_label.add_theme_color_override("font_color", Color("#fbff00"))
 
 	# Level selection dropdown.
 	hud.add_child(level_select)
@@ -65,6 +67,17 @@ func _ready() -> void:
 		_load_level(level_names[0])
 	else:
 		score_label.text = "No levels found!"
+
+	hud.add_child(powerup_label)
+	powerup_label.position = Vector2(20, 80)
+	powerup_label.custom_minimum_size = Vector2(300, 120)
+	powerup_label.bbcode_enabled = true
+	powerup_label.text = """
+	[b]Powerup Abilities:[/b]
+		[color=#ffd900]- Yellow: Speed up for 2 seconds[/color]
+		[color=#00a6ff]- Blue: Slow down for 5 seconds[/color]
+		[color=#f760b6]- Pink: Increase FOV for 8 seconds[/color]
+	"""
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
