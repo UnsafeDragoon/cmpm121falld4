@@ -1,8 +1,28 @@
 # D4 dev starter (proof of concept)
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+
+## Premise
+
+A voxel bus on a grid, snake rules: Godot and Blender, driven from text, with the same task
+habits as D3. The bus moves and turns, collects students (score) and powerups that alter behavoir, and supports easy map creation without code.
+
+  Play Here: <https://unsafedragoon.github.io/cmpm121falld4/>
+
+## How to play
+
+Use either WASD or arrow keys to control the bus and start the game. Avoid colliding into trees or your own bus body. Use as much space as you can before you inevitably crash. Collect glowing powerups that each do different things (labeled on screen). If you die, press 'R' to restart the same level you just played. To change levels, select the dropdown menu right underneath "Score: X" in-game. You will be presented with all the levels we currently have. 
+
+## How to Run
+
+If you wish to run this locally on your personal device, ensure you have Godot 4.7.2, Blender 4.5 LTS, Deno, and uv mapping. If you need help with any of these, consult the documentation further down.
+
+Once you have the project directory open, run `deno task dev` in the terminal, and deno will do most of the work for you. Shortly after, if everything is done correctly, the game will open a preview in a new Godot window. 
+
+## How to add tile kind
+
+Most art creation resides within `tools/build_art.py`. It uses python, but you shouldn't need to run it yourself. Look for `make_materials()`, and notice the essentially dictionary that maps symbols to colors and properties. This is where new tiles are defined. Simply make a new entry within, and wherever a voxel is constructed, simply add your new symbols to represent your newly created color/material. For consistency, consider labeling to avoid confusion. 
+
+## Deno Directory (What should I run for WHAT situation?)
 
 | You want to | Run | What happens |
 | --- | --- | --- |

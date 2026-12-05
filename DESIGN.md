@@ -31,33 +31,42 @@ already here from the starter; keep them accurate as you change things.
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
 | passenger | the model the bus picks up to grow and add to score | `passenger_mesh` in `app/main.gd` |
-| _word_ | _meaning_ | _where_ |
+| bus | essentially the snake-like object that the player controls. Was once named dragon, but changed to bus for consistency sake. Contains multiple pieces that make up the body | `app/main.gd`, `core/session.gd`, `tests/bus_test.gd`, `test/session_test.gd` |
+| PowerupContext | Defined in a separate file where the context that is passed through the powerup manager within session resides. It gives powerups access to the game, and allows it to alter specific attributes, such as tick rate or camera properties | `core/powerup_context.gd`, `core/session.gd` |
+| SpeedBoost | Speeds up the player and gamestate via PowerupContext, using an increased tick rate. | `core/powerups/speedBoost.gd` |
+| SlowTime | Slows down the player and gamestate via PowerupContext, using a decreased tick rate. | `core/powerups/slowTime.gd` |
+| CameraBoost | changes the field of vision property of the camera object, within PowerupContext | `core/powerups/fovBoost.gd` |
+| Level | These live within the /levels/ folder with its class manager within the core. Essentially streamlines level creation to simple 16x16 cell blocks that use '.' and '#' to define walls and open space. | `core/level.gd` and `levels/` |
 
 ## Where things live
 
-_Where do the rules live, where does drawing happen, and how does an event get from
-one to the other in your project?_
+Rules generally reside within `core/session.gd` and `app/main.gd`. Drawing is designated to `build_art.py`. Events are exchanged via keyboard inputs and processed within `app/main.gd`, which relays it to actions inside of the currently active session.
 
 ## Adding a tile kind
 
-_The steps a teammate would follow, naming your actual files._
+Most art creation resides within `tools/build_art.py`. It uses python, but you shouldn't need to run it yourself. Look for `make_materials()`, and notice the essentially dictionary that maps symbols to colors and properties. This is where new tiles are defined. Simply make a new entry within, and wherever a voxel is constructed, simply add your new symbols to represent your newly created color/material. For consistency, consider labeling to avoid confusion. 
 
 ## Patterns, and what they bought us
 
-_Each pattern you used on purpose, where it is, and what it made easier (or harder).
-Where a SOLID principle explains why it helped (for example, open/closed: a new tile
-kind or powerup is added, not edited in), say which one._
+Single-Responsibility Principle:
+
+1. This can be seen within our powerup system, in that context and the actual powerups reside in different classes. When changing the powerups, you edit their content ONLY. Say, if you add a new powerup or wish to restrict the access that typical powerups have to some degree, you edit the context, as that is its sole purpose. Context would only grow in size the bigger the scope of the game gets. 
+
+Open/Closed: 
+
+1. Was used within making new tiles, in that all asset creation laid responsible for one file only. Adding and removing assets was reserved for just that file. Even so, you would change almost no code, and add a small amount, to reflect your intent.
+
+Dependency Inversion Principle:
+
+1. This was used in regards to the level creation system. Creating a new level is through a much simplified interface that gives us only what we need. We dont need to know the complex details of how each tile is placed and aligned, its ties to other entities, or any loading scheme whatsoever. We simply make the structure and it gets interpreted by `level.gd`
 
 ## One idea we carried over
 
-_Pick one idea you used earlier this quarter in TypeScript (for example a Command queue,
-a core kept apart from the framework, data-driven content, or a boundary gate) and
-describe its transfer at three levels:_
+Automation:
 
-- _**The problem:** what goes wrong without it, in any engine or language._
-- _**The practice:** what we do about it, the same here as in our TypeScript Demos._
-- _**The mechanism:** how Godot, GDScript, or Blender does it, and what changed from
-  TypeScript (what got easier, what got harder, what we had to give up)._
+- _**The problem:** Any small change you wish to make to a program must be checked thouroughly to ensure that the game emits consistent behavoir. Unexpected behavoir leads to a loss of control, and inevitably a bug infestation. It's wise to avoid that problem happening altogether
+- _**The practice:** Through all our projects, regardless of the language, purpose, or size, we utilize deno testing to ensure that all expected results align with current results. Automation has been king this quarter, and without it, debugging would have taken much longer than it should have. 
+- _**The mechanism:** Translating this idea into godot and blender, we had to make a general test file, which contained our assertion functions, then make a test file for each and every new behavoir we planned to implement. These tests would compound into a way that made them thorough, as each new feature had to pass its own test, and ALL the predecesing ones as well. It's quite similar to how we normally do in other languages, passing events as if we were a controller, mimicking the run we want to test.
 
 ## Sources we relied on
 
@@ -66,7 +75,5 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
-
 
 | Emission Property, Emission and strength, metallic, and roughness | https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html | Used within build_art.py for creating the bus shell and lights
