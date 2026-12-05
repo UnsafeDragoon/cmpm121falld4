@@ -2,7 +2,7 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
+const GRID := Vector2i(48, 48)  # your call: bigger grids make the bus feel finer
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)
 
 const DIRECTIONS := {
@@ -97,7 +97,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
-			session.dragon.turn(DIRECTIONS[action])
+			session.bus.turn(DIRECTIONS[action])
 			session.started = true
 
 
@@ -123,15 +123,15 @@ func _build_stage() -> void:
 	add_child(stage)
 
 
-## Ease toward the head each frame, so the camera glides while the dragon steps.
+## Ease toward the head each frame, so the camera glides while the bus steps.
 func _follow(delta: float) -> void:
-	var target := _center(session.dragon.body[0]) + CAMERA_OFFSET
+	var target := _center(session.bus.body[0]) + CAMERA_OFFSET
 	camera.position = camera.position.lerp(target, 1 - exp(-3 * delta))
 	camera.look_at(camera.position - CAMERA_OFFSET)
 
 
 func _draw_dragon() -> void:
-	var body := session.dragon.body
+	var body := session.bus.body
 	while segments.size() < body.size():
 		var segment := MeshInstance3D.new()
 		add_child(segment)
@@ -216,7 +216,7 @@ func _load_level(level_name: String) -> void:
 	session.powerup_context = PowerupContext.new(session, camera)
 
 	# put the camera over the new starting position
-	camera.position = (_center(session.dragon.body[0]) + CAMERA_OFFSET)
+	camera.position = (_center(session.bus.body[0]) + CAMERA_OFFSET)
 
 	_clock = 0.0
 	_draw_dragon()
